@@ -106,18 +106,12 @@ private struct SwitcherButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 3) {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: item.appPath))
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: 26, height: 26)
-                    .opacity(item.isRunning ? 1 : 0.45)
-                Text(verbatim: item.name)
-                    .font(.system(size: 11, weight: isCurrent ? .semibold : .regular))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .foregroundColor(item.isRunning ? .primary : .secondary)
-            }
+            // 名前は出さない（アプリが増えると「…」になる）。マウスを乗せると出る。
+            Image(nsImage: NSWorkspace.shared.icon(forFile: item.appPath))
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 34, height: 34)
+                .opacity(item.isRunning ? 1 : 0.45)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
             .background(
@@ -132,6 +126,7 @@ private struct SwitcherButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 && !isCurrent }
         .help(item.isRunning ? item.name : L("%@ を起動して開く", item.name))
+        .accessibilityLabel(item.name)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 
