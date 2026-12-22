@@ -79,31 +79,12 @@ struct SwitcherStrip: View {
     let current: String
     let select: (String) -> Void
 
-    /// パネルの幅に横並びで入るのは 4 つまで。それより多いと名前が「…」になるので、2 段に分ける。
-    private var columns: Int {
-        items.count <= 4 ? max(items.count, 1) : min((items.count + 1) / 2, 4)
-    }
-
-    private var rows: [[SwitcherItem]] {
-        stride(from: 0, to: items.count, by: columns).map {
-            Array(items[$0..<min($0 + columns, items.count)])
-        }
-    }
-
     var body: some View {
-        VStack(spacing: 2) {
-            ForEach(rows.indices, id: \.self) { row in
-                HStack(spacing: 4) {
-                    ForEach(rows[row]) { item in
-                        SwitcherButton(item: item, isCurrent: item.bundleID == current) {
-                            // いま開いているアプリを押しても何もしない。
-                            if item.bundleID != current { select(item.bundleID) }
-                        }
-                    }
-                    // 下の段が少ないときも、上の段と同じ幅にそろえる。
-                    ForEach(rows[row].count..<columns, id: \.self) { _ in
-                        Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
-                    }
+        HStack(spacing: 4) {
+            ForEach(items) { item in
+                SwitcherButton(item: item, isCurrent: item.bundleID == current) {
+                    // いま開いているアプリを押しても何もしない。
+                    if item.bundleID != current { select(item.bundleID) }
                 }
             }
         }
@@ -125,19 +106,12 @@ private struct SwitcherButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 3) {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: item.appPath))
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: 26, height: 26)
-                    .opacity(item.isRunning ? 1 : 0.45)
-                Text(verbatim: item.name)
-                    .font(.system(size: 11, weight: isCurrent ? .semibold : .regular))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .truncationMode(.tail)
-                    .foregroundColor(item.isRunning ? .primary : .secondary)
-            }
+            // 名前は出さない（アプリが増えると「…」になる）。マウスを乗せると出る。
+            Image(nsImage: NSWorkspace.shared.icon(forFile: item.appPath))
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 28, height: 28)
+                .opacity(item.isRunning ? 1 : 0.45)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
             .background(
@@ -152,6 +126,7 @@ private struct SwitcherButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 && !isCurrent }
         .help(item.isRunning ? item.name : L("%@ を起動して開く", item.name))
+        .accessibilityLabel(item.name)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 
