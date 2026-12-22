@@ -110,7 +110,7 @@ private struct SwitcherButton: View {
             Image(nsImage: NSWorkspace.shared.icon(forFile: item.appPath))
                 .resizable()
                 .interpolation(.high)
-                .frame(width: 28, height: 28)
+                .frame(width: 34, height: 34)
                 .opacity(item.isRunning ? 1 : 0.45)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
